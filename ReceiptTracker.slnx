@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ReceiptTracker/ReceiptTracker.csproj" />
+  <Project Path="ReceiptTracker.DbUp/ReceiptTracker.DbUp.csproj" />
+</Solution>

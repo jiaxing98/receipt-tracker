@@ -1,0 +1,38 @@
+@ReceiptTracker_HostAddress = http://localhost:5031
+
+GET {{ReceiptTracker_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+POST https://localhost:7149/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "ChangeMe123!"
+}
+
+###
+
+POST https://localhost:7149/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "ChangeMe123!"
+}
+
+###
+
+POST https://localhost:7149/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "REPLACE_WITH_REFRESH_TOKEN"
+}
+
+###
+
+GET https://localhost:7149/api/v1/auth/manage/info
+Authorization: Bearer REPLACE_WITH_ACCESS_TOKEN
