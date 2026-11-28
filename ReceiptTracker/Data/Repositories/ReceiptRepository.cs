@@ -8,6 +8,14 @@ namespace ReceiptTracker.Data.Repositories;
 
 public class ReceiptRepository(ApplicationDbContext context) : IReceiptRepository
 {
+    public async Task<IReadOnlyList<GetReceiptDTO>> ListAsync(string userId, CancellationToken cancellationToken = default)
+    {
+        var connection = context.Database.GetDbConnection();
+        var command = new CommandDefinition("SELECT * FROM sp_list_receipts(@UserId)", new { UserId = userId },
+            transaction: context.Database.CurrentTransaction?.GetDbTransaction(), cancellationToken: cancellationToken);
+        return (await connection.QueryAsync<GetReceiptDTO>(command)).ToList();
+    }
+
     public async Task<GetReceiptDTO> CreateAsync(CreateReceiptDTO receipt, CancellationToken cancellationToken = default)
     {
         var connection = context.Database.GetDbConnection();

@@ -35,6 +35,15 @@ LANGUAGE sql STABLE AS $$
     FROM merchants AS m WHERE m.merchant_id = p_merchant_id;
 $$;
 
+CREATE FUNCTION sp_list_receipts(p_user_id text)
+RETURNS TABLE ("ReceiptId" integer, "ReceiptUid" uuid, "UserId" text, "MerchantId" integer, "Content" text, "CreatedAt" timestamptz)
+LANGUAGE sql STABLE AS $$
+    SELECT r.receipt_id, r.receipt_uid, r.user_id, r.merchant_id, r.content, r.created_at
+    FROM receipts AS r
+    WHERE r.user_id = p_user_id
+    ORDER BY r.created_at DESC, r.receipt_id DESC;
+$$;
+
 CREATE FUNCTION sp_create_receipt(p_user_id text, p_merchant_id integer, p_content text)
 RETURNS TABLE ("ReceiptId" integer, "ReceiptUid" uuid, "UserId" text, "MerchantId" integer, "Content" text, "CreatedAt" timestamptz)
 LANGUAGE sql AS $$

@@ -6,6 +6,9 @@ namespace ReceiptTracker.Domain.Services;
 
 public class ReceiptService(IReceiptRepository repository) : IReceiptService
 {
+    public Task<IReadOnlyList<GetReceiptDTO>> ListAsync(string userId, CancellationToken cancellationToken = default) =>
+        repository.ListAsync(userId, cancellationToken);
+
     public Task<GetReceiptDTO> CreateAsync(CreateReceiptDTO receipt, CancellationToken cancellationToken = default) =>
         repository.CreateAsync(receipt, cancellationToken);
 

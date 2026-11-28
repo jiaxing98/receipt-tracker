@@ -26,6 +26,13 @@ builder.Services.AddSerilog((services, loggerConfiguration) => loggerConfigurati
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy => policy
+        .WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [])
+        .AllowAnyHeader()
+        .AllowAnyMethod());
+});
 builder.Services.AddIdentityRateLimiting(builder.Configuration);
 builder.Services.AddValidatorsFromAssemblyContaining<CreateMerchantDTO>();
 builder.Services.AddApiVersioning(options =>
@@ -70,6 +77,7 @@ app.UseSerilogRequestLogging();
 app.UseHttpsRedirection();
 
 app.UseRouting();
+app.UseCors();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();

@@ -14,6 +14,14 @@ namespace ReceiptTracker.Controllers.V1;
 [Route("api/v{version:apiVersion}/[controller]")]
 public class ReceiptController(IReceiptService receiptService, IValidator<CreateReceiptRequest> validator) : ControllerBase
 {
+    [HttpGet(Name = nameof(ListReceipts))]
+    public async Task<ActionResult<IReadOnlyList<GetReceiptDTO>>> ListReceipts(CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId is null) return Unauthorized();
+        return Ok(await receiptService.ListAsync(userId, cancellationToken));
+    }
+
     [HttpPost(Name = nameof(CreateReceipt))]
     public async Task<ActionResult<GetReceiptDTO>> CreateReceipt(CreateReceiptRequest request, CancellationToken cancellationToken)
     {
