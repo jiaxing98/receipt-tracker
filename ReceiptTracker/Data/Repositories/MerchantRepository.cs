@@ -10,12 +10,12 @@ namespace ReceiptTracker.Data.Repositories;
 
 public class MerchantRepository(ApplicationDbContext context) : IMerchantRepository
 {
-    public async Task<GetMerchantDTO> CreateAsync(CreateMerchantDTO merchant, CancellationToken cancellationToken = default)
+    public async Task<GetMerchantDTO> CreateAsync(CreateMerchantDTO merchant, string ownerUserId, CancellationToken cancellationToken = default)
     {
         var connection = context.Database.GetDbConnection();
         var command = new CommandDefinition(
-            "SELECT * FROM sp_create_merchant(@MerchantName)",
-            merchant,
+            "SELECT * FROM sp_create_merchant(@MerchantName, @OwnerUserId)",
+            new { merchant.MerchantName, OwnerUserId = ownerUserId },
             transaction: context.Database.CurrentTransaction?.GetDbTransaction(),
             cancellationToken: cancellationToken);
 
@@ -32,5 +32,29 @@ public class MerchantRepository(ApplicationDbContext context) : IMerchantReposit
             cancellationToken: cancellationToken);
 
         return await connection.QuerySingleOrDefaultAsync<GetMerchantDTO>(command);
+    }
+
+    public async Task<IReadOnlyList<GetMerchantDTO>> ListOwnedAsync(string ownerUserId, CancellationToken cancellationToken = default)
+    {
+        var connection = context.Database.GetDbConnection();
+        var command = new CommandDefinition(
+            "SELECT * FROM sp_list_owned_merchants(@OwnerUserId)",
+            new { OwnerUserId = ownerUserId },
+            transaction: context.Database.CurrentTransaction?.GetDbTransaction(),
+            cancellationToken: cancellationToken);
+
+        return (await connection.QueryAsync<GetMerchantDTO>(command)).ToList();
+    }
+
+    public async Task<bool> IsOwnerAsync(int merchantId, string userId, CancellationToken cancellationToken = default)
+    {
+        var connection = context.Database.GetDbConnection();
+        var command = new CommandDefinition(
+            "SELECT sp_is_merchant_owner(@MerchantId, @UserId)",
+            new { MerchantId = merchantId, UserId = userId },
+            transaction: context.Database.CurrentTransaction?.GetDbTransaction(),
+            cancellationToken: cancellationToken);
+
+        return await connection.ExecuteScalarAsync<bool>(command);
     }
 }

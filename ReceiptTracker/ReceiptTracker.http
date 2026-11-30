@@ -36,3 +36,62 @@ Content-Type: application/json
 
 GET https://localhost:7149/api/v1/auth/manage/info
 Authorization: Bearer REPLACE_WITH_ACCESS_TOKEN
+
+### Customer: get (or create) my member number, shown as a barcode in the app
+
+POST https://localhost:7149/api/v1/user/me/member
+Authorization: Bearer REPLACE_WITH_ACCESS_TOKEN
+
+### Customer: my receipts created or assigned since a time
+
+GET https://localhost:7149/api/v1/receipt?since=2026-01-01T00:00:00Z
+Authorization: Bearer REPLACE_WITH_ACCESS_TOKEN
+
+### Customer: save a receipt; the same externalId again returns the first one (200)
+
+POST https://localhost:7149/api/v1/receipt
+Authorization: Bearer REPLACE_WITH_ACCESS_TOKEN
+Content-Type: application/json
+
+{
+  "merchantId": 1,
+  "content": "receipt text",
+  "externalId": "ABC123"
+}
+
+### Customer: delete a receipt (a shop-issued one is only removed from my account)
+
+DELETE https://localhost:7149/api/v1/receipt/1
+Authorization: Bearer REPLACE_WITH_ACCESS_TOKEN
+
+### Shop: my merchants
+
+GET https://localhost:7149/api/v1/merchant
+Authorization: Bearer REPLACE_WITH_ACCESS_TOKEN
+
+### Shop: issue a receipt, optionally straight to a member number
+
+POST https://localhost:7149/api/v1/merchant/1/receipt
+Authorization: Bearer REPLACE_WITH_ACCESS_TOKEN
+Content-Type: application/json
+
+{
+  "content": "receipt text",
+  "externalId": "BOX-0001",
+  "memberNo": "19032887"
+}
+
+### Shop: receipts I issued (UserId is never shown; "assigned" says if a customer has it)
+
+GET https://localhost:7149/api/v1/merchant/1/receipt
+Authorization: Bearer REPLACE_WITH_ACCESS_TOKEN
+
+### Shop: give an issued receipt to a customer
+
+POST https://localhost:7149/api/v1/merchant/1/receipt/1/assign
+Authorization: Bearer REPLACE_WITH_ACCESS_TOKEN
+Content-Type: application/json
+
+{
+  "memberNo": "19032887"
+}

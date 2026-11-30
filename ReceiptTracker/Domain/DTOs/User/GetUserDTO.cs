@@ -4,4 +4,5 @@ public sealed record GetUserDTO(
     string Id,
     string? UserName,
     string? Email,
-    bool EmailConfirmed);
+    bool EmailConfirmed,
+    string? MemberNo = null);
